@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEEP SPACE NAVIGATOR — SECTOR 7G</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&family=Orbitron:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- HUD Overlay -->
+<div id="hud">
+  <div class="hud-corner tl">
+    <div class="hud-label">DEEP SPACE NAVIGATOR</div>
+    <div class="hud-sub">CLASSIFIED · SECTOR 7G</div>
+  </div>
+  <div class="hud-corner tr">
+    <div class="hud-label" id="hud-coords">RA 14h 29m · DEC −62°</div>
+    <div class="hud-sub" id="hud-zoom-level">ZOOM · 1×</div>
+  </div>
+  <div class="hud-corner bl">
+    <div class="hud-sub" id="hud-status">TAP ANY SECTOR TO INITIATE APPROACH</div>
+  </div>
+  <div class="hud-corner br">
+    <div class="hud-sub" id="hud-depth">DEPTH · OUTER RIM</div>
+  </div>
+
+  <div id="reticle">
+    <div class="reticle-ring outer"></div>
+    <div class="reticle-ring inner"></div>
+    <div class="reticle-cross h"></div>
+    <div class="reticle-cross v"></div>
+    <div class="reticle-dot"></div>
+  </div>
+
+  <div id="scan-line"></div>
+
+  <div id="breadcrumb">
+    <span class="crumb active" data-level="0" style="font-size:13px;letter-spacing:0.2em;">OBSERVABLE UNIVERSE</span>
+    <span class="crumb-sep" id="crumb-sep-0" style="display:none">›</span>
+    <span class="crumb" data-level="1" id="crumb-1"></span>
+    <span class="crumb-sep" id="crumb-sep-1" style="display:none">›</span>
+    <span class="crumb" data-level="2" id="crumb-2"></span>
+    <span class="crumb-sep" id="crumb-sep-2" style="display:none">›</span>
+    <span class="crumb" data-level="3" id="crumb-3"></span>
+  </div>
+
+  <button id="back-btn" class="hidden">◀ BACK</button>
+</div>
+
+<!-- Info panel -->
+<div id="info-panel" class="hidden">
+  <div class="panel-header">
+    <div class="panel-title" id="panel-title">MILKY WAY GALAXY</div>
+    <div class="panel-classification">CLASSIFICATION: UNRESTRICTED</div>
+  </div>
+  <div class="panel-divider"></div>
+  <div class="panel-body" id="panel-body"></div>
+  <div class="panel-footer"><span id="panel-tap-hint">TAP A REGION TO ENTER</span></div>
+</div>
+
+<div id="tap-effects-layer"></div>
+
+<!-- SCENE -->
+<div id="universe-scene">
+
+  <!-- LEVEL 0 — Observable Universe -->
+  <div class="level" id="level-0" data-level="0">
+    <canvas id="starfield-canvas"></canvas>
+    <div class="sector-map">
+
+      <div class="sector-node" data-target="level-1-milkyway" data-name="MILKY WAY GALAXY"
+           data-coords="RA 17h 45m · DEC −28°" data-depth="LOCAL GROUP" style="left:48%;top:42%">
+        <div class="node-pulse"></div>
+        <div class="node-core"></div>
+        <div class="node-ring"></div>
+        <div class="pointer-line" style="width:60px;transform:rotate(-50deg);transform-origin:0 50%;top:18px;left:18px;"></div>
+        <div class="pointer-label" style="top:-52px;left:55px;">
+          <span class="pl-dash"></span>MILKY WAY
+          <div class="pl-sub">DISTANCE: 0 LY (YOU ARE HERE)</div>
+        </div>
+      </div>
+
+      <div class="sector-node" data-target="level-1-andromeda" data-name="ANDROMEDA GALAXY"
+           data-coords="RA 00h 42m · DEC +41°" data-depth="LOCAL GROUP" style="left:22%;top:25%">
+        <div class="node-pulse"></div>
+        <div class="node-core small"></div>
+        <div class="node-ring"></div>
+        <div class="pointer-line" style="width:55px;transform:rotate(-40deg);transform-origin:0 50%;top:18px;left:18px;"></div>
+        <div class="pointer-label" style="top:-42px;left:60px;">
+          <span class="pl-dash"></span>ANDROMEDA (M31)
+          <div class="pl-sub">DISTANCE: 2.537M LY</div>
+        </div>
+      </div>
+
+      <div class="sector-node" data-target="level-1-triangulum" data-name="TRIANGULUM GALAXY"
+           data-coords="RA 01h 33m · DEC +30°" data-depth="LOCAL GROUP" style="left:72%;top:18%">
+        <div class="node-pulse"></div>
+        <div class="node-core small"></div>
+        <div class="node-ring"></div>
+        <div class="pointer-line" style="width:55px;transform:rotate(-135deg);transform-origin:0 50%;top:18px;left:18px;"></div>
+        <div class="pointer-label" style="top:-44px;left:-140px;text-align:right;">
+          TRIANGULUM (M33)<span class="pl-dash" style="margin-left:6px;margin-right:0;"></span>
+          <div class="pl-sub">DISTANCE: 2.73M LY</div>
+        </div>
+      </div>
+
+      <div class="sector-node" data-target="level-1-lmc" data-name="LARGE MAGELLANIC CLOUD"
+           data-coords="RA 05h 23m · DEC −69°" data-depth="LOCAL GROUP" style="left:60%;top:68%">
+        <div class="node-pulse"></div>
+        <div class="node-core small"></div>
+        <div class="node-ring"></div>
+        <div class="pointer-line" style="width:55px;transform:rotate(40deg);transform-origin:0 50%;top:18px;left:18px;"></div>
+        <div class="pointer-label" style="top:48px;left:55px;">
+          <span class="pl-dash"></span>LARGE MAGELLANIC CLOUD
+          <div class="pl-sub">DISTANCE: 158,200 LY</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LEVEL 1A — Milky Way -->
+  <div class="level hidden" id="level-1-milkyway" data-level="1">
+    <canvas id="milkyway-canvas"></canvas>
+    <div class="sector-map">
+
+      <div class="sector-node" data-target="level-2-core" data-name="GALACTIC CORE — SGR A*"
+           data-coords="RA 17h 45m · DEC −29°" data-depth="GALACTIC CENTER" style="left:50%;top:50%">
+        <div class="node-pulse red"></div>
+        <div class="node-core glow-red"></div>
+        <div class="node-ring red"></div>
+        <div class="pointer-line" style="width:80px;transform:rotate(-45deg);transform-origin:0 0;top:10px;left:18px;"></div>
+        <div class="pointer-label" style="top:-42px;left:100px;">
+          <span class="pl-dash"></span>SGR A* SUPERMASSIVE BLACK HOLE
+          <div class="pl-sub">MASS: 4.1M SOLAR MASSES</div>
+        </div>
+      </div>
+
+      <div class="sector-node" data-target="level-2-orion" data-name="ORION ARM — SOL SYSTEM"
+           data-coords="RA 05h 35m · DEC −05°" data-depth="ORION–CYGNUS ARM" style="left:65%;top:38%">
+        <div class="node-pulse blue"></div>
+        <div class="node-core blue"></div>
+        <div class="node-ring blue"></div>
+        <div class="pointer-line" style="width:70px;transform:rotate(15deg);transform-origin:0 0;top:10px;left:18px;"></div>
+        <div class="pointer-label" style="top:-42px;left:92px;">
+          <span class="pl-dash"></span>ORION ARM · SOL SYSTEM ★
+          <div class="pl-sub">YOU ARE HERE · 26,000 LY FROM CORE</div>
+        </div>
+      </div>
+
+      <div class="sector-node" data-target="level-2-nebula" data-name="CARINA NEBULA"
+           data-coords="RA 10h 43m · DEC −59°" data-depth="CARINA–SAGITTARIUS ARM" style="left:30%;top:62%">
+        <div class="node-pulse purple"></div>
+        <div class="node-core purple"></div>
+        <div class="node-ring purple"></div>
+        <div class="pointer-label" style="top:-42px;left:30px;transform:translateX(-50%);">
+          <span class="pl-dash"></span>CARINA NEBULA
+          <div class="pl-sub">7,500 LY · ACTIVE STAR FORMATION</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LEVEL 1B — Andromeda -->
+  <div class="level hidden" id="level-1-andromeda" data-level="1">
+    <canvas id="andromeda-canvas"></canvas>
+    <div class="sector-map">
+      <div class="sector-node" data-target="level-2-andromeda-core" data-name="ANDROMEDA NUCLEUS"
+           data-coords="RA 00h 42m · DEC +41°" data-depth="M31 CORE" style="left:50%;top:50%">
+        <div class="node-pulse yellow"></div>
+        <div class="node-core yellow"></div>
+        <div class="node-ring yellow"></div>
+        <div class="pointer-label" style="top:-42px;left:30px;transform:translateX(-40%);">
+          <span class="pl-dash"></span>ANDROMEDA NUCLEUS
+          <div class="pl-sub">DUAL BLACK HOLE SYSTEM · P1 + P2</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVEL 1C — Triangulum -->
+  <div class="level hidden" id="level-1-triangulum" data-level="1">
+    <canvas id="triangulum-canvas"></canvas>
+    <div class="sector-map">
+      <div class="sector-node" data-target="level-2-triangulum-core" data-name="TRIANGULUM CORE"
+           data-coords="RA 01h 33m · DEC +30°" data-depth="M33 CORE" style="left:50%;top:50%">
+        <div class="node-pulse blue"></div>
+        <div class="node-core blue"></div>
+        <div class="node-ring blue"></div>
+        <div class="pointer-label" style="top:-42px;left:30px;transform:translateX(-40%);">
+          <span class="pl-dash"></span>NGC 604 NEBULA COMPLEX
+          <div class="pl-sub">LARGEST HII REGION IN LOCAL GROUP</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVEL 1D — LMC -->
+  <div class="level hidden" id="level-1-lmc" data-level="1">
+    <canvas id="lmc-canvas"></canvas>
+    <div class="sector-map">
+      <div class="sector-node" data-target="level-2-tarantula" data-name="TARANTULA NEBULA"
+           data-coords="RA 05h 38m · DEC −69°" data-depth="30 DORADUS" style="left:55%;top:45%">
+        <div class="node-pulse red"></div>
+        <div class="node-core glow-red"></div>
+        <div class="node-ring red"></div>
+        <div class="pointer-label" style="top:-42px;left:30px;transform:translateX(-40%);">
+          <span class="pl-dash"></span>TARANTULA NEBULA (30 DOR)
+          <div class="pl-sub">MOST LUMINOUS NEBULA · LOCAL GROUP</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVEL 2 — Terminal destinations -->
+  <div class="level hidden terminal-level" id="level-2-core" data-level="2"
+       data-title="SGR A* — GALACTIC CORE"
+       data-body="At the heart of the Milky Way lies Sagittarius A*, a supermassive black hole with a mass of 4.1 million times that of our Sun. Detected through its influence on nearby stellar orbits and confirmed by the Event Horizon Telescope, it sits 26,000 light-years from Earth. The stars in the S-cluster orbit this gravitational titan at speeds exceeding 10,000 km/s. The region generates intense X-ray and radio emissions, occasionally flaring as gas clouds spiral inward. Despite its ferocity, our solar system remains safely in the quiet outer arm — sheltered from its violent accretion disk."></div>
+
+  <div class="level hidden terminal-level" id="level-2-orion" data-level="2"
+       data-title="ORION ARM — THE SOL SYSTEM"
+       data-body="The Orion–Cygnus Arm is a minor spiral arm of the Milky Way, and home to our Solar System. Located roughly 26,000 light-years from the galactic center, our Sun completes one galactic orbit every 225–250 million years — known as a cosmic year. The arm stretches approximately 3,500 light-years across and 10,000 light-years in length, seeded with young, blue-hot stars and active star-forming nebulae. Earth sits in this quiet neighborhood, tucked between the massive Perseus and Sagittarius Arms, in an unusually stable region that allowed complex life to evolve."></div>
+
+  <div class="level hidden terminal-level" id="level-2-nebula" data-level="2"
+       data-title="CARINA NEBULA — STELLAR NURSERY"
+       data-body="The Carina Nebula is one of the largest and brightest nebulae in the sky, located 7,500 light-years away in the Carina–Sagittarius Arm. It spans over 300 light-years and contains several of the most massive and luminous stars known, including the hypergiant Eta Carinae — a star 100 times the mass of the Sun and 5 million times more luminous. The James Webb Space Telescope captured extraordinary detail of its Cosmic Cliffs — towering pillars of gas and dust where new stars are actively forming, revealing infant stellar systems hidden within dense cocoons of molecular cloud."></div>
+
+  <div class="level hidden terminal-level" id="level-2-andromeda-core" data-level="2"
+       data-title="ANDROMEDA NUCLEUS — M31"
+       data-body="The Andromeda Galaxy (M31) is our nearest major galactic neighbor at 2.537 million light-years. Its nucleus contains a double-core structure (P1 and P2), believed to be the result of a disk of stars orbiting a central black hole of 100 million solar masses — 25× more massive than Sgr A*. Andromeda is on a collision course with the Milky Way, approaching at 110 km/s. In approximately 4.5 billion years, the two galaxies will merge into an elliptical galaxy astronomers have dubbed 'Milkomeda.' Stellar collisions are rare — the merger will be gravitational ballet on a cosmic scale."></div>
+
+  <div class="level hidden terminal-level" id="level-2-triangulum-core" data-level="2"
+       data-title="NGC 604 — TRIANGULUM'S STELLAR FORGE"
+       data-body="NGC 604 is the largest known HII region in the Local Group of galaxies, located within the Triangulum Galaxy (M33) at 2.73 million light-years. It dwarfs our own Orion Nebula — spanning 1,500 light-years and containing over 200 hot, massive O-type stars in its ionized core. These stellar giants blast ultraviolet radiation that carves enormous cavities in surrounding gas clouds. The Hubble Space Telescope revealed a chaotic landscape of glowing filaments and dark dust lanes, making NGC 604 a living laboratory for understanding how star clusters form in extreme UV environments."></div>
+
+  <div class="level hidden terminal-level" id="level-2-tarantula" data-level="2"
+       data-title="TARANTULA NEBULA — 30 DORADUS"
+       data-body="The Tarantula Nebula, also known as 30 Doradus, is the most energetic and luminous nebula in the entire Local Group of galaxies. Located in the Large Magellanic Cloud at 158,000 light-years, it spans 1,000 light-years and is powered by the massive star cluster R136 — whose hottest members burn at 50,000 K. If placed at the distance of the Orion Nebula, the Tarantula would cast visible shadows on Earth. It was the site of Supernova 1987A, the closest observed supernova since 1604. The James Webb Space Telescope revealed thousands of never-before-seen young stars hidden in its dusty tendrils."></div>
+
+</div>
+
+<!-- Terminal display -->
+<div id="terminal-display" class="hidden">
+  <div class="term-scan-grid"></div>
+  <div class="term-content">
+    <div class="term-tag">CLASSIFIED INTEL · DEEP SPACE ANALYST</div>
+    <div class="term-title" id="term-title"></div>
+    <div class="term-divider"></div>
+    <div class="term-body" id="term-body"></div>
+    <div class="term-stats" id="term-stats"></div>
+    <div style="margin-top:40px;">
+      <button id="term-back-btn">◀ DISENGAGE · RETURN TO MAP</button>
+    </div>
+  </div>
+  <div class="term-bracket tl"></div>
+  <div class="term-bracket tr"></div>
+  <div class="term-bracket bl"></div>
+  <div class="term-bracket br"></div>
+</div>
+
+<div id="zoom-overlay"></div>
+
+<script src="main.js"></script>
+</body>
+</html>
